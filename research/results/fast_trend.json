@@ -1,0 +1,1262 @@
+[
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "free",
+  "sharpe": -5.45,
+  "cagr": -0.739,
+  "turnover_per_day": 288.95,
+  "gross_bps_per_trade": -0.12
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "maker",
+  "sharpe": -43.96,
+  "cagr": -1.0,
+  "turnover_per_day": 288.98,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "taker",
+  "sharpe": -50.62,
+  "cagr": -1.0,
+  "turnover_per_day": 289.03,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "free",
+  "sharpe": -5.57,
+  "cagr": -0.766,
+  "turnover_per_day": 153.27,
+  "gross_bps_per_trade": -0.25
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "maker",
+  "sharpe": -35.92,
+  "cagr": -1.0,
+  "turnover_per_day": 153.29,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "taker",
+  "sharpe": -47.09,
+  "cagr": -1.0,
+  "turnover_per_day": 153.32,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "free",
+  "sharpe": -4.62,
+  "cagr": -0.614,
+  "turnover_per_day": 99.31,
+  "gross_bps_per_trade": -0.26
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "maker",
+  "sharpe": -29.94,
+  "cagr": -1.0,
+  "turnover_per_day": 99.31,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "taker",
+  "sharpe": -42.67,
+  "cagr": -1.0,
+  "turnover_per_day": 99.33,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "free",
+  "sharpe": -4.38,
+  "cagr": -0.663,
+  "turnover_per_day": 52.55,
+  "gross_bps_per_trade": -0.55
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "maker",
+  "sharpe": -18.11,
+  "cagr": -0.993,
+  "turnover_per_day": 52.55,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "taker",
+  "sharpe": -32.91,
+  "cagr": -1.0,
+  "turnover_per_day": 52.57,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "free",
+  "sharpe": -3.98,
+  "cagr": -0.553,
+  "turnover_per_day": 51.23,
+  "gross_bps_per_trade": -0.42
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "maker",
+  "sharpe": -19.7,
+  "cagr": -0.989,
+  "turnover_per_day": 51.23,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "taker",
+  "sharpe": -34.47,
+  "cagr": -1.0,
+  "turnover_per_day": 51.24,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "free",
+  "sharpe": -1.98,
+  "cagr": -0.398,
+  "turnover_per_day": 26.46,
+  "gross_bps_per_trade": -0.49
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "maker",
+  "sharpe": -9.36,
+  "cagr": -0.913,
+  "turnover_per_day": 26.46,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "taker",
+  "sharpe": -20.44,
+  "cagr": -0.998,
+  "turnover_per_day": 26.47,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "free",
+  "sharpe": -1.65,
+  "cagr": -0.292,
+  "turnover_per_day": 26.19,
+  "gross_bps_per_trade": -0.34
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "maker",
+  "sharpe": -10.46,
+  "cagr": -0.895,
+  "turnover_per_day": 26.19,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "taker",
+  "sharpe": -22.71,
+  "cagr": -0.998,
+  "turnover_per_day": 26.19,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "free",
+  "sharpe": -0.75,
+  "cagr": -0.191,
+  "turnover_per_day": 13.35,
+  "gross_bps_per_trade": -0.37
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "maker",
+  "sharpe": -4.59,
+  "cagr": -0.695,
+  "turnover_per_day": 13.35,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "taker",
+  "sharpe": -11.36,
+  "cagr": -0.957,
+  "turnover_per_day": 13.36,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "free",
+  "sharpe": -0.38,
+  "cagr": -0.092,
+  "turnover_per_day": 13.48,
+  "gross_bps_per_trade": -0.15
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "maker",
+  "sharpe": -5.09,
+  "cagr": -0.661,
+  "turnover_per_day": 13.49,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "taker",
+  "sharpe": -13.04,
+  "cagr": -0.953,
+  "turnover_per_day": 13.49,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "free",
+  "sharpe": -1.11,
+  "cagr": -0.273,
+  "turnover_per_day": 6.74,
+  "gross_bps_per_trade": -1.15
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "maker",
+  "sharpe": -2.96,
+  "cagr": -0.555,
+  "turnover_per_day": 6.74,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "taker",
+  "sharpe": -6.45,
+  "cagr": -0.834,
+  "turnover_per_day": 6.74,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "free",
+  "sharpe": 0.6,
+  "cagr": 0.108,
+  "turnover_per_day": 6.94,
+  "gross_bps_per_trade": 0.49
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "maker",
+  "sharpe": -1.79,
+  "cagr": -0.332,
+  "turnover_per_day": 6.94,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "taker",
+  "sharpe": -6.22,
+  "cagr": -0.758,
+  "turnover_per_day": 6.94,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "free",
+  "sharpe": -0.51,
+  "cagr": -0.157,
+  "turnover_per_day": 3.48,
+  "gross_bps_per_trade": -1.06
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "maker",
+  "sharpe": -1.45,
+  "cagr": -0.346,
+  "turnover_per_day": 3.48,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "taker",
+  "sharpe": -3.28,
+  "cagr": -0.607,
+  "turnover_per_day": 3.48,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "free",
+  "sharpe": 0.91,
+  "cagr": 0.186,
+  "turnover_per_day": 2.5,
+  "gross_bps_per_trade": 2.11
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "maker",
+  "sharpe": 0.05,
+  "cagr": -0.011,
+  "turnover_per_day": 2.5,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "taker",
+  "sharpe": -1.6,
+  "cagr": -0.314,
+  "turnover_per_day": 2.5,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "free",
+  "sharpe": -0.15,
+  "cagr": -0.079,
+  "turnover_per_day": 1.2,
+  "gross_bps_per_trade": -0.97
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "maker",
+  "sharpe": -0.45,
+  "cagr": -0.156,
+  "turnover_per_day": 1.2,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "BTCUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "taker",
+  "sharpe": -1.06,
+  "cagr": -0.291,
+  "turnover_per_day": 1.2,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "free",
+  "sharpe": -3.07,
+  "cagr": -0.56,
+  "turnover_per_day": 238.48,
+  "gross_bps_per_trade": -0.09
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "maker",
+  "sharpe": -36.14,
+  "cagr": -1.0,
+  "turnover_per_day": 238.5,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "taker",
+  "sharpe": -43.86,
+  "cagr": -1.0,
+  "turnover_per_day": 238.54,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "free",
+  "sharpe": -3.4,
+  "cagr": -0.594,
+  "turnover_per_day": 124.79,
+  "gross_bps_per_trade": -0.19
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "maker",
+  "sharpe": -30.25,
+  "cagr": -1.0,
+  "turnover_per_day": 124.81,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "taker",
+  "sharpe": -41.96,
+  "cagr": -1.0,
+  "turnover_per_day": 124.83,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "free",
+  "sharpe": -2.1,
+  "cagr": -0.358,
+  "turnover_per_day": 81.2,
+  "gross_bps_per_trade": -0.14
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "maker",
+  "sharpe": -24.27,
+  "cagr": -0.998,
+  "turnover_per_day": 81.21,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "taker",
+  "sharpe": -37.22,
+  "cagr": -1.0,
+  "turnover_per_day": 81.22,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "free",
+  "sharpe": -3.82,
+  "cagr": -0.615,
+  "turnover_per_day": 42.86,
+  "gross_bps_per_trade": -0.59
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "maker",
+  "sharpe": -15.35,
+  "cagr": -0.983,
+  "turnover_per_day": 42.87,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "taker",
+  "sharpe": -28.99,
+  "cagr": -1.0,
+  "turnover_per_day": 42.87,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "free",
+  "sharpe": -1.59,
+  "cagr": -0.284,
+  "turnover_per_day": 41.93,
+  "gross_bps_per_trade": -0.2
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "maker",
+  "sharpe": -15.0,
+  "cagr": -0.966,
+  "turnover_per_day": 41.94,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "taker",
+  "sharpe": -29.06,
+  "cagr": -1.0,
+  "turnover_per_day": 41.94,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "free",
+  "sharpe": -1.95,
+  "cagr": -0.405,
+  "turnover_per_day": 21.59,
+  "gross_bps_per_trade": -0.62
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "maker",
+  "sharpe": -7.86,
+  "cagr": -0.877,
+  "turnover_per_day": 21.6,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "taker",
+  "sharpe": -17.3,
+  "cagr": -0.995,
+  "turnover_per_day": 21.6,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "free",
+  "sharpe": -0.03,
+  "cagr": -0.025,
+  "turnover_per_day": 21.45,
+  "gross_bps_per_trade": -0.0
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "maker",
+  "sharpe": -7.57,
+  "cagr": -0.796,
+  "turnover_per_day": 21.45,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "taker",
+  "sharpe": -18.61,
+  "cagr": -0.991,
+  "turnover_per_day": 21.45,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "free",
+  "sharpe": -0.35,
+  "cagr": -0.109,
+  "turnover_per_day": 10.89,
+  "gross_bps_per_trade": -0.2
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "maker",
+  "sharpe": -3.47,
+  "cagr": -0.598,
+  "turnover_per_day": 10.89,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "taker",
+  "sharpe": -9.05,
+  "cagr": -0.918,
+  "turnover_per_day": 10.89,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "free",
+  "sharpe": 0.83,
+  "cagr": 0.156,
+  "turnover_per_day": 11.02,
+  "gross_bps_per_trade": 0.42
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "maker",
+  "sharpe": -3.11,
+  "cagr": -0.483,
+  "turnover_per_day": 11.02,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "taker",
+  "sharpe": -9.96,
+  "cagr": -0.897,
+  "turnover_per_day": 11.02,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "free",
+  "sharpe": -0.52,
+  "cagr": -0.163,
+  "turnover_per_day": 5.47,
+  "gross_bps_per_trade": -0.72
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "maker",
+  "sharpe": -1.96,
+  "cagr": -0.439,
+  "turnover_per_day": 5.47,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "taker",
+  "sharpe": -4.72,
+  "cagr": -0.748,
+  "turnover_per_day": 5.48,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "free",
+  "sharpe": 1.53,
+  "cagr": 0.336,
+  "turnover_per_day": 5.67,
+  "gross_bps_per_trade": 1.51
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "maker",
+  "sharpe": -0.5,
+  "cagr": -0.117,
+  "turnover_per_day": 5.67,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "taker",
+  "sharpe": -4.29,
+  "cagr": -0.614,
+  "turnover_per_day": 5.67,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "free",
+  "sharpe": -0.33,
+  "cagr": -0.115,
+  "turnover_per_day": 2.76,
+  "gross_bps_per_trade": -0.85
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "maker",
+  "sharpe": -1.09,
+  "cagr": -0.276,
+  "turnover_per_day": 2.76,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "taker",
+  "sharpe": -2.57,
+  "cagr": -0.517,
+  "turnover_per_day": 2.77,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "free",
+  "sharpe": 1.81,
+  "cagr": 0.432,
+  "turnover_per_day": 1.97,
+  "gross_bps_per_trade": 5.28
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "maker",
+  "sharpe": 1.12,
+  "cagr": 0.239,
+  "turnover_per_day": 1.97,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "taker",
+  "sharpe": -0.24,
+  "cagr": -0.071,
+  "turnover_per_day": 1.97,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "free",
+  "sharpe": -0.03,
+  "cagr": -0.049,
+  "turnover_per_day": 0.97,
+  "gross_bps_per_trade": -0.32
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "maker",
+  "sharpe": -0.28,
+  "cagr": -0.114,
+  "turnover_per_day": 0.97,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "ETHUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "taker",
+  "sharpe": -0.77,
+  "cagr": -0.231,
+  "turnover_per_day": 0.97,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "free",
+  "sharpe": 1.07,
+  "cagr": 0.318,
+  "turnover_per_day": 153.39,
+  "gross_bps_per_trade": 0.05
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "maker",
+  "sharpe": -24.68,
+  "cagr": -1.0,
+  "turnover_per_day": 153.4,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 5,
+  "cost": "taker",
+  "sharpe": -37.72,
+  "cagr": -1.0,
+  "turnover_per_day": 153.42,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "free",
+  "sharpe": -1.15,
+  "cagr": -0.288,
+  "turnover_per_day": 78.29,
+  "gross_bps_per_trade": -0.11
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "maker",
+  "sharpe": -19.65,
+  "cagr": -0.998,
+  "turnover_per_day": 78.29,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 5,
+  "cost": "taker",
+  "sharpe": -35.88,
+  "cagr": -1.0,
+  "turnover_per_day": 78.3,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "free",
+  "sharpe": 0.68,
+  "cagr": 0.142,
+  "turnover_per_day": 51.67,
+  "gross_bps_per_trade": 0.08
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "maker",
+  "sharpe": -13.4,
+  "cagr": -0.974,
+  "turnover_per_day": 51.67,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 15,
+  "cost": "taker",
+  "sharpe": -28.24,
+  "cagr": -1.0,
+  "turnover_per_day": 51.67,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "free",
+  "sharpe": -1.04,
+  "cagr": -0.255,
+  "turnover_per_day": 26.56,
+  "gross_bps_per_trade": -0.27
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "maker",
+  "sharpe": -8.27,
+  "cagr": -0.893,
+  "turnover_per_day": 26.56,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 15,
+  "cost": "taker",
+  "sharpe": -19.47,
+  "cagr": -0.998,
+  "turnover_per_day": 26.56,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "free",
+  "sharpe": 0.98,
+  "cagr": 0.208,
+  "turnover_per_day": 26.28,
+  "gross_bps_per_trade": 0.22
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "maker",
+  "sharpe": -7.3,
+  "cagr": -0.823,
+  "turnover_per_day": 26.28,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 30,
+  "cost": "taker",
+  "sharpe": -19.27,
+  "cagr": -0.996,
+  "turnover_per_day": 26.28,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "free",
+  "sharpe": -0.01,
+  "cagr": -0.032,
+  "turnover_per_day": 13.28,
+  "gross_bps_per_trade": 0.0
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "maker",
+  "sharpe": -3.87,
+  "cagr": -0.633,
+  "turnover_per_day": 13.28,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 30,
+  "cost": "taker",
+  "sharpe": -10.84,
+  "cagr": -0.947,
+  "turnover_per_day": 13.28,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "free",
+  "sharpe": 1.98,
+  "cagr": 0.489,
+  "turnover_per_day": 13.33,
+  "gross_bps_per_trade": 0.87
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "maker",
+  "sharpe": -2.5,
+  "cagr": -0.437,
+  "turnover_per_day": 13.33,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 60,
+  "cost": "taker",
+  "sharpe": -10.28,
+  "cagr": -0.92,
+  "turnover_per_day": 13.33,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "free",
+  "sharpe": 0.54,
+  "cagr": 0.108,
+  "turnover_per_day": 6.72,
+  "gross_bps_per_trade": 0.56
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "maker",
+  "sharpe": -1.44,
+  "cagr": -0.321,
+  "turnover_per_day": 6.72,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 60,
+  "cost": "taker",
+  "sharpe": -5.18,
+  "cagr": -0.746,
+  "turnover_per_day": 6.72,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "free",
+  "sharpe": 2.16,
+  "cagr": 0.523,
+  "turnover_per_day": 6.82,
+  "gross_bps_per_trade": 1.79
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "maker",
+  "sharpe": -0.26,
+  "cagr": -0.074,
+  "turnover_per_day": 6.82,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 120,
+  "cost": "taker",
+  "sharpe": -4.78,
+  "cagr": -0.658,
+  "turnover_per_day": 6.82,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "free",
+  "sharpe": 0.34,
+  "cagr": 0.056,
+  "turnover_per_day": 3.34,
+  "gross_bps_per_trade": 0.73
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "maker",
+  "sharpe": -0.62,
+  "cagr": -0.172,
+  "turnover_per_day": 3.34,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 120,
+  "cost": "taker",
+  "sharpe": -2.49,
+  "cagr": -0.492,
+  "turnover_per_day": 3.34,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "free",
+  "sharpe": 2.6,
+  "cagr": 0.659,
+  "turnover_per_day": 3.46,
+  "gross_bps_per_trade": 4.21
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "maker",
+  "sharpe": 1.34,
+  "cagr": 0.289,
+  "turnover_per_day": 3.46,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 240,
+  "cost": "taker",
+  "sharpe": -1.09,
+  "cagr": -0.221,
+  "turnover_per_day": 3.46,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "free",
+  "sharpe": 1.14,
+  "cagr": 0.293,
+  "turnover_per_day": 1.67,
+  "gross_bps_per_trade": 4.78
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "maker",
+  "sharpe": 0.65,
+  "cagr": 0.144,
+  "turnover_per_day": 1.67,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 240,
+  "cost": "taker",
+  "sharpe": -0.3,
+  "cagr": -0.105,
+  "turnover_per_day": 1.67,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "free",
+  "sharpe": 1.86,
+  "cagr": 0.432,
+  "turnover_per_day": 1.2,
+  "gross_bps_per_trade": 8.78
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "maker",
+  "sharpe": 1.43,
+  "cagr": 0.313,
+  "turnover_per_day": 1.2,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "breakout",
+  "minutes": 720,
+  "cost": "taker",
+  "sharpe": 0.57,
+  "cagr": 0.102,
+  "turnover_per_day": 1.2,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "free",
+  "sharpe": -0.21,
+  "cagr": -0.083,
+  "turnover_per_day": 0.59,
+  "gross_bps_per_trade": -2.31
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "maker",
+  "sharpe": -0.37,
+  "cagr": -0.121,
+  "turnover_per_day": 0.59,
+  "gross_bps_per_trade": null
+ },
+ {
+  "sym": "SOLUSDT",
+  "rule": "momentum",
+  "minutes": 720,
+  "cost": "taker",
+  "sharpe": -0.7,
+  "cagr": -0.194,
+  "turnover_per_day": 0.59,
+  "gross_bps_per_trade": null
+ }
+]

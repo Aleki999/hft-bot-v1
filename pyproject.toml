@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hftbot"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["numpy", "pandas", "pyarrow", "scipy", "numba", "httpx"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+nautilus = ["nautilus_trader"]
+
+[tool.setuptools]
+packages = ["hftbot"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
