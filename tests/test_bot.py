@@ -1,10 +1,12 @@
 import json
+from types import SimpleNamespace as NS
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from hftbot import engine, greeks as g, signals, validate, volbook
+from hftbot import engine, greeks as g, signals, validate, venue, volbook
+from hftbot.ibkr import NotPaper, PaperBroker, tidy
 from hftbot.paper import PaperAccount
 from hftbot.risk import CircuitBreaker, Snapshot, State, apply
 from hftbot.strategy import WARMUP_HOURS, Config, target
@@ -146,20 +148,134 @@ def test_orange_only_reduces():
     assert set(apply(State.RED, {"A": 1.0}, held).values()) == {0.0}
 
 
+# -- whole contracts and Interactive Brokers -----------------------------------------------------
+SPECS = {"BTCUSDT": venue.Contract("BIP", 0.5, 0.31, 0.1), "ETHUSDT": venue.Contract("ETP", 0.1, 0.31, 0.05)}
+
+
+def test_rebalance_rounds_holds_inside_the_band_and_exits():
+    assert venue.rebalance(0.30, 0, 10_000, 100, 1, 0.02) == 30
+    assert venue.rebalance(0.31, 30, 10_000, 100, 1, 0.02) == 30          # inside the band
+    assert venue.rebalance(-0.30, 30, 10_000, 100, 1, 0.02) == -30
+    assert venue.rebalance(0.0, 1, 10_000, 100, 1, 0.02) == 0             # an exit ignores the band
+    assert venue.rebalance(0.04, 0, 10_000, 1000, 1, 0.02) == 0           # less than half a contract
+
+
+def test_contract_engine_books_dollars():
+    ix = pd.date_range("2024-01-01", periods=4, freq="1h", tz="UTC")
+    o = pd.DataFrame({"A": [100.0, 100.0, 110.0, 110.0]}, ix)
+    f = pd.DataFrame({"A": [0.0, 0.0, 0.001, 0.0]}, ix)
+    w = pd.DataFrame({"A": [0.5, 0.5, 0.0, 0.0]}, ix)
+    r = venue.run(w, o, f, {"A": venue.Contract("A", 1.0, 2.0, 1.0)}, 1000, 0.1)
+    # buy 5 at $3 each, +$10 a coin, pay 0.1% funding on $550, sell 5 at $3 each
+    assert r.weights["A"].tolist() == [0, 5, 5, 0]
+    assert 1000 * (1 + r.returns).prod() == pytest.approx(1000 - 15 + 50 - 0.55 - 15)
+
+
+def test_contract_engine_matches_the_weight_engine_when_contracts_are_tiny(market):
+    cols = ["BTCUSDT", "ETHUSDT"]
+    w = target({k: v[cols] for k, v in market.items()}, Config(universes=(2,)))
+    a = engine.run(w, market["open"], market["funding"], band=0.02, costs=np.zeros(2)).returns
+    free = {c: venue.Contract(c, 1e-5, 0.0, 0.0) for c in cols}
+    b = venue.run(w, market["open"], market["funding"], free, 10_000, 0.02).returns
+    assert (1 + a).prod() == pytest.approx((1 + b).prod(), abs=1e-4)
+
+
+class FakeIB:
+    """Just enough of ib_async.IB: hourly bars, one contract per symbol, orders that fill at once."""
+    def __init__(self, close, accounts=("DU1",), fills=True):
+        self.close, self.accounts, self.fills, self.pos, self.sent = close, accounts, fills, {}, []
+
+    def connect(self, **kw): self.kw = kw
+    def disconnect(self): self.kw = None
+    def managedAccounts(self): return list(self.accounts)
+    def sleep(self, s): pass
+    def cancelOrder(self, o): self.cancelled = True
+    def positions(self, account): return [NS(contract=c, position=n) for c, n in self.pos.values()]
+
+    def reqContractDetails(self, q):
+        spec = next(c for c in SPECS.values() if c.symbol == q.symbol)
+        return [NS(contract=NS(symbol=q.symbol, currency="USD", exchange="X", multiplier=str(m), conId=hash((q.symbol, e)),
+                               lastTradeDateOrContractMonth=e))
+                for m, e in ((spec.size, "20301220"), (spec.size, "20270129"), (spec.size * 10, "20351220"))]
+
+    def reqHistoricalData(self, c, end, duration, *a, **kw):
+        s = self.close[next(k for k, v in SPECS.items() if v.symbol == c.symbol)]
+        end = pd.Timestamp(end)
+        s = s[(s.index <= end) & (s.index > end - pd.Timedelta(days=int(duration.split()[0])))]
+        return [NS(date=t.to_pydatetime(), close=x) for t, x in s.items()]
+
+    def placeOrder(self, c, o):
+        self.sent.append(o)
+        if self.fills:
+            n = self.pos.get(c.conId, (c, 0))[1] + (1 if o.action == "BUY" else -1) * o.totalQuantity
+            self.pos[c.conId] = (c, n)
+        return NS(order=o, isDone=lambda: self.fills)
+
+
+def test_only_paper_ports_and_accounts_are_accepted(market):
+    for port in (4001, 7496, 1234):
+        with pytest.raises(NotPaper):
+            PaperBroker("127.0.0.1", port, SPECS)
+    for ids in ((), ("U123",), ("DU1", "U123"), ("DU1", "DU2")):
+        ib = FakeIB(market["close"], ids)
+        with pytest.raises(NotPaper), PaperBroker("127.0.0.1", 4002, SPECS, ib=ib):
+            pass
+        assert ib.kw is None                                              # hung up
+
+
+def test_ibkr_prices_give_the_same_targets_as_the_panel_and_drop_the_open_bar(market):
+    now = market["close"].index[-1] + pd.Timedelta(minutes=30)            # the last bar is still forming
+    with PaperBroker("127.0.0.1", 4002, SPECS, ib=FakeIB(market["close"])) as b:
+        assert b.listed["BTCUSDT"].lastTradeDateOrContractMonth == "20301220"
+        d = b.fetch(now)
+        with pytest.raises(NotPaper):
+            b.sync({"BTCUSDT": 1})                                        # read-only by default
+    assert d["close"].index[-1] == market["close"].index[-2]
+    cfg = Config(universes=(2,), gate=False)
+    want = target({k: v[list(SPECS)].iloc[:-1] for k, v in market.items()}, cfg).iloc[-1]
+    assert (target(d, cfg).iloc[-1] - want).abs().max() < 0.01
+
+
+def test_sync_reaches_the_ledger_and_retries_unfilled_orders(market):
+    now = market["close"].index[-1] + pd.Timedelta(hours=1)
+    ib = FakeIB(market["close"], fills=False)
+    with PaperBroker("127.0.0.1", 4002, SPECS, readonly=False, ib=ib) as b:
+        b.fetch(now)
+        assert b.sync({"BTCUSDT": 3}, wait_s=1)["BIP"] == dict(held=0, wanted=3) and ib.cancelled
+        ib.fills = True
+        assert b.sync({"BTCUSDT": 3})["BIP"]["held"] == 3
+        n = len(ib.sent)
+        b.sync({"BTCUSDT": 3})
+        assert len(ib.sent) == n                                          # already there, nothing sent
+        assert b.sync({})["BIP"]["held"] == 0 and ib.sent[-1].action == "SELL"
+
+
+def test_a_dead_feed_freezes_the_account(market, tmp_path):
+    old = market["close"][list(SPECS)].copy()
+    now = old.index[-1] + pd.Timedelta(hours=1)
+    old.loc[old.index[-5]:, "ETHUSDT"] = np.nan                           # one contract stops trading
+    d = tidy({k: old[k].dropna() for k in SPECS}, now)
+    assert PaperAccount(tmp_path / "p.json", contracts=SPECS).step(d, now)["why"] == "stale prices"
+
+
 # -- paper trader --------------------------------------------------------------------------------
 def test_paper_trader_tracks_the_backtest_and_survives_restarts(market, tmp_path):
-    f, cfg = tmp_path / "p.json", Config(gate=False, universes=(3, 5))
-    end = len(market["close"])
+    f, cfg = tmp_path / "p.json", Config(gate=False, universes=(2,))
+    two = {k: v[list(SPECS)] for k, v in market.items()}
+    end = len(two["close"])
     steps = range(end - 96, end + 1)
     for i in steps:
-        d = {k: v.iloc[:i] for k, v in market.items()}
+        d = {k: v.iloc[:i] for k, v in two.items()}
         now = d["close"].index[-1] + pd.Timedelta(hours=1, seconds=5)
-        rec = PaperAccount(f, 10_000, cfg).step(d, now)          # a new object each hour = a restart
+        rec = PaperAccount(f, 10_000, cfg, SPECS).step(d, now)       # a new object each hour = a restart
     s = json.loads(f.read_text())
-    first = market["close"].index[steps[0] - 1]
-    w = target(market, cfg)
-    w = w[w.index >= first]
-    r = engine.run(w, market["open"], market["funding"], band=cfg.band)
-    assert s["equity"] / 10_000 - 1 == pytest.approx((1 + r.returns).prod() - 1, abs=0.003)
+    w = target(two, cfg)
+    w = w[w.index >= two["close"].index[steps[0] - 1]]
+    nxt = w.index[-1] + pd.Timedelta(hours=1)                             # so the last hour's move counts
+    w.loc[nxt] = w.iloc[-1]
+    o = two["close"].shift(1)
+    o.loc[nxt] = two["close"].iloc[-1]
+    r = venue.run(w, o, o * 0, SPECS, 10_000, cfg.band)
+    assert s["equity"] / 10_000 - 1 == pytest.approx((1 + r.returns).prod() - 1, abs=0.001)
     assert rec["held"] and rec["state"] == "GREEN"
-    assert PaperAccount(f, 10_000, cfg).step(d, now) == {"action": "no new bar"}
+    assert PaperAccount(f, 10_000, cfg, SPECS).step(d, now) == {"action": "no new bar"}

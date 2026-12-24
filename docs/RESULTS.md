@@ -88,6 +88,37 @@ The return is in the range a savings product might pay, and no interest on the i
 **Second engine.** The same decisions replayed through NautilusTrader over the locked period returned 8.11%,
 against 8.11% in this engine, both without funding, with 599 fills and a daily correlation of 0.97.
 
+## 5. The same rules on Interactive Brokers
+
+The backtest above used 30 coins on Binance. This re-run changes only the coins, the fees and the contract
+sizes. Fees are fixed dollars per contract, so they weigh more when a coin is cheap: about 5 bps of a nano Bitcoin
+contract and 19 bps of a nano Ether contract at November 2026 prices, before one tick of assumed slippage.
+
+**None of this is unseen data.** January 2025 onwards was used up by section 4. Prices and funding are Binance's,
+standing in for contracts that mostly did not exist yet.
+
+| | Aug 2020 to Dec 2024: a year | Sharpe | Worst fall | Jan 2025 to Nov 2026: a year | Sharpe | Worst fall |
+|---|---|---|---|---|---|---|
+| original: 30 coins, Binance fees | +9.8% | 1.25 | -5.8% | +3.9% | 0.59 | -10.4% |
+| BTC and ETH only, Binance fees | +13.7% | 1.18 | -13.9% | +3.5% | 0.46 | -14.1% |
+| IBKR nano, $10,000 | +11.5% | 1.02 | -14.9% | +3.4% | 0.44 | -14.6% |
+| IBKR nano, $25,000 | +11.8% | 1.04 | -14.6% | +3.0% | 0.41 | -14.3% |
+| IBKR nano, $100,000 | +11.7% | 1.03 | -15.2% | +3.2% | 0.42 | -14.4% |
+| IBKR nano, $10,000, double costs | +8.3% | 0.76 | -17.9% | +1.5% | 0.22 | -16.4% |
+| IBKR nano, $10,000, long and short | +14.0% | 1.03 | -11.2% | +8.5% | 0.64 | -15.0% |
+| IBKR CME micro, 6 coins, $25,000 | +17.7% | 1.63 | -6.7% | +5.7% | 0.84 | -6.9% |
+| IBKR CME micro, 6 coins, $100,000 | +16.2% | 1.37 | -8.4% | +6.1% | 0.72 | -12.5% |
+| BTC buy and hold | +39.9% | 0.85 | -78.9% | -24.5% | -0.44 | -54.6% |
+
+- **The paper trader uses BTC and ETH nano perpetuals.** They never expire, so there is no monthly roll, and one
+  contract is small enough for a $10,000 account.
+- Dropping from 30 coins to 2 costs diversification: the worst fall goes from 10% to about 15%.
+- The six-coin CME version looks best, and that is not a reason to pick it. Those six are the coins CME chose to
+  list by 2026, in other words the survivors. The contracts are large, expire monthly, and roll costs are not included.
+- Long and short earned more in both periods, with bigger daily swings. It stays a control for the reason given in section 4.
+- The fall limit in the circuit breaker is 15%, and the backtested nano accounts came within a point of it or passed it. Expect it to
+  trigger at some point.
+
 ## What came from the X threads
 
 Sources: [MAX's prompt](https://x.com/MAXdeg0/status/2136130104736489814) and

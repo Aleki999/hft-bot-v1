@@ -1,7 +1,8 @@
 # hft-bot-v1
 
 A trend-following bot for crypto futures, the research behind it, and a paper trader.
-**It trades pretend money only: there is no order code here.** Not financial advice.
+**It trades pretend money only.** It can place orders in an Interactive Brokers *paper* account if you ask it to, and
+has no live-trading switch. Not financial advice.
 
 ## What the research found
 
@@ -10,6 +11,7 @@ A trend-following bot for crypto futures, the research behind it, and a paper tr
 | Does trend following work at high frequency (5 minutes to 4 hours)? | No. The average move caught is a few hundredths of a percent or less, below the cost of trading. |
 | Does it work over days and weeks? | Yes in 2020 to 2024, weakly in 2025 and 2026. |
 | Do delta-hedged options make money, long or short volatility? | Not reliably. Costs were larger than the edge. |
+| Does it survive a move to Interactive Brokers? | Mostly. Two coins instead of 30 means a similar return with bigger falls. |
 | Is the final strategy proven? | No. It made money on data it had never seen, but the period is short and luck can't be ruled out. |
 
 The final strategy on the locked period, January 2025 to November 2026, which was used once:
@@ -19,6 +21,11 @@ The final strategy on the locked period, January 2025 to November 2026, which wa
 | Total return after costs | +7.5% (3.9% a year) | -41.6% |
 | Worst fall from a peak | -10.4% | -54.6% |
 | Sharpe ratio | 0.59 (90% range -0.94 to 1.71) | -0.43 |
+
+That test used 30 coins on Binance. The paper trader now runs the same rules on **Interactive Brokers' nano
+Bitcoin (BIP) and nano Ether (ETP) perpetual futures**, in whole contracts with IBKR's fees. On the same dates a
+$10,000 account made +6.5% (3.4% a year) with a worst fall of -14.6%. Those dates had already been looked at, so
+this is a re-check, not a second test on unseen data.
 
 Full numbers, including every losing variant: [docs/RESULTS.md](docs/RESULTS.md).
 
@@ -45,11 +52,25 @@ python research/vol_study.py data
 python research/final_test.py data
 pip install -e ".[nautilus]" && python research/nautilus_check.py data
 
-python -m hftbot.paper --loop                      # paper trading on live prices
+python research/venue_check.py data                # the same rules on IBKR contracts
 ```
 
-The paper trader needs Binance's public futures API, which is blocked in some regions. It has been
-tested on simulated prices, not yet on the live feed.
+### Paper trading on Interactive Brokers
+
+1. In your IBKR account, turn on futures permission for US crypto and a market data subscription for Coinbase
+   Derivatives, and share the data with your paper account.
+2. Log in to TWS or IB Gateway **with the paper login**, and enable API connections in its settings.
+3. Run it on the same machine:
+
+```bash
+pip install -e ".[ibkr]"
+python -m hftbot.paper --loop                      # pretend $10,000, nothing sent to the broker
+python -m hftbot.paper --loop --submit             # also mirror the trades in the IBKR paper account
+```
+
+Use `--port 7497` for TWS; the default 4002 is IB Gateway. Any other port, or a login that includes a real
+account, is refused. The connection has been tested against a stand-in for IBKR's API, **not yet against a real
+login**, so check the first few hours of output, starting without `--submit`.
 
 ## Layout
 
@@ -62,6 +83,8 @@ hftbot/validate.py   walk-forward, deflated Sharpe, the exam, the locked date
 hftbot/greeks.py     Black-Scholes and its partial derivatives
 hftbot/volbook.py    delta-hedged straddles
 hftbot/risk.py       circuit breaker
+hftbot/venue.py      IBKR contracts and fees, whole-contract backtester
+hftbot/ibkr.py       IBKR connection, paper accounts only
 hftbot/paper.py      paper trader
-research/            the four studies, the NautilusTrader check and their results
+research/            the five studies, the NautilusTrader check and their results
 ```
