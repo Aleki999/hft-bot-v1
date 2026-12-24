@@ -1,0 +1,120 @@
+# Research results, 24 December 2026
+
+274 variants were tested on data up to the end of 2024. One strategy and three controls were then fixed,
+committed (68084c2), and run once on January 2025 to November 2026.
+
+## Data and costs
+
+- 30 USDT perpetuals, hourly, January 2020 to November 2026, from Binance's free archive. The list is every
+  coin that was trading in June 2020, including EOS, which was later delisted. Choosing today's coins would
+  have flattered the results.
+- Trades fill at the next bar's open. Each side pays 5 bps in fees plus slippage of 1 bp (BTC, ETH) or 5 bps
+  (others). Slippage is an assumption, not a measurement. Real funding payments are charged.
+- 5 bps is Binance's published example rate for regular users; check your own account.
+
+## 1. Fast trend following: 126 tests, no
+
+BTC, ETH and SOL on 1-minute bars, breakout and momentum rules, 5 minutes to 12 hours, at three cost levels.
+
+Average move caught per trade before costs, in basis points (0.01%), breakout rule:
+
+| Lookback | BTC | ETH | SOL | Cost to beat, per side |
+|---|---|---|---|---|
+| 5 min | -0.1 | -0.1 | 0.1 | 6 |
+| 30 min | -0.4 | -0.2 | 0.2 | 6 |
+| 60 min | -0.3 | 0.0 | 0.9 | 6 |
+| 4 hours | 0.5 | 1.5 | 4.2 | 6 |
+| 12 hours | 2.1 | 5.3 | 8.8 | 6 |
+
+With taker costs, 1 of 42 combinations was above zero (SOL, 12 hours). On BTC, trends under an hour lose even
+with free trading. Assuming every passive order fills at a 2 bps fee, nothing under 4 hours was positive.
+
+## 2. Slow trend following: 72 variants, yes on development data
+
+- All 60 variants with lookbacks of days or weeks made money (Sharpe 0.56 to 1.40). All 12 with lookbacks of
+  6 to 48 hours lost.
+- Picking the variant with the best past year, every quarter, scored a Sharpe of -0.06. Averaging all 60 over
+  the same dates scored 0.51. That is why the strategy is an average.
+- The market-state filter from the X threads left the Sharpe unchanged at 1.2 and cut the worst fall from 13%
+  to 8% (long-only average).
+
+## 3. Volatility: 76 variants, no
+
+Delta-hedged at-the-money straddles, long and short, on BTC and ETH.
+
+**Recorded quotes** (16 variants, May to October 2023, the only free ones found). All 16 lost after paying the
+bid-ask spread, fees and hedging. Selling volatility earned up to 36 bps of spot per trade before those costs
+and lost 26 to 55 bps after them.
+
+**Volatility index** (60 variants, June 2023 to December 2024). 8 of 60 were above zero and 5 at double costs.
+The best (sell BTC volatility only when it is expensive, Sharpe 1.39) rests on 31 trades, and the same rule
+lost on ETH.
+
+Binance's index sits well above what an at-the-money option cost: 43.9 against 37.2 on BTC and 43.4 against
+34.4 on ETH in the overlap. Pricing straddles straight off it gives a Sharpe of 3.35 for selling BTC
+volatility. That number is false; with the correction it is 0.37. The correction was measured in 2023 and is
+assumed to hold in 2024.
+
+## 4. The final strategy
+
+| | Development, Aug 2020 to Dec 2024 | Locked, Jan 2025 to Nov 2026 |
+|---|---|---|
+| Return a year, after costs | 9.8% | 3.9% |
+| Total return | 51.4% | 7.5% |
+| Sharpe ratio | 1.25 | 0.59 |
+| 90% range of the Sharpe | 0.40 to 2.03 | -0.94 to 1.71 |
+| Sharpe at double costs | 1.15 | 0.46 |
+| Worst fall from a peak | -5.8% | -10.4% |
+| BTC buy and hold, total | +342% | -41.6% |
+| BTC worst fall | -78.9% | -54.6% |
+
+By year: 2020 +8.9% (from August), 2021 +2.9%, 2022 -2.0%, 2023 +14.6%, 2024 +20.4%, 2025 +7.4%, 2026 +0.1%
+(to November).
+
+Controls on the locked period: long-only without the filter +5.6% (Sharpe 0.38), long and short with it +15.3%
+(0.73), long and short without it +11.6% (0.54). Long and short did better here, but switching to it now would
+be choosing with the answer in hand. It needs fresh data.
+
+**It fails two of its five exam checks in both periods:**
+
+- positive in 60% of quarters: 50% in development, 38% locked (quarters spent in cash count as not positive);
+- deflated Sharpe above 95%, which corrects for the number of variants tried: 19% and 5%.
+
+It passes the other three: positive at double costs, and better Sharpe and smaller falls than holding BTC.
+
+**What 3.9% a year means.** On average only 5% of the account was invested, so most of the money sat idle.
+The return is in the range a savings product might pay, and no interest on the idle cash is counted here.
+
+**Second engine.** The same decisions replayed through NautilusTrader over the locked period returned 8.11%,
+against 8.11% in this engine, both without funding, with 599 fills and a daily correlation of 0.97.
+
+## What came from the X threads
+
+Sources: [MAX's prompt](https://x.com/MAXdeg0/status/2136130104736489814) and
+[Khairallah AL-Awady's article](https://x.com/eng_khairallah1/status/2135374551097745913). Neither shows any
+trading results.
+
+| Idea | Used? |
+|---|---|
+| Trade 4-hour to 5-day swings, don't race market makers | Yes. The article itself argues against high frequency, and study 1 agrees. |
+| Switch off when the market state doesn't suit | Yes, as fixed rules on BTC prices. A language model can't be backtested on years it has already read about. |
+| Walk-forward tests with a gap, doubled costs | Yes, plus a correction for the number of variants, which the article leaves out. |
+| Circuit breaker with a lock file, 15% drawdown stop | Yes. A stale feed freezes trading here instead of locking the bot. |
+| Quarter Kelly sizing | No. It needs a reliable estimate of the edge, which this data doesn't give. |
+| The article's sample code | No. Its Claude call sets a thinking budget, which Opus 5.6 rejects with an error. Its cached prompt lasts 5 minutes by default and an hour at most, so a call every 4 hours never gets the advertised discount. |
+
+## Papers behind the choices
+
+- Barbon et al., *Catching Crypto Trends*, [SSRN 5209907](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5209907):
+  averaged breakout rules with volatility sizing. Only the abstract was read, so the rules here are my own version.
+- Bailey and Lopez de Prado, *The Deflated Sharpe Ratio*, SSRN 2460551: the correction for many trials (from
+  background knowledge, not re-read).
+- *Risk Premia in the Bitcoin Market*, [arXiv 2410.15195](https://arxiv.org/html/2410.15195v2): option prices
+  imply more variance than followed on average (2017 to 2022), and the gap reversed in March 2020.
+
+## Limits
+
+- Volatility strategies were not run on the locked period, because none earned it.
+- No order-book data was used, so market making and other true high-frequency strategies are untested.
+- The circuit breaker is in the paper trader but not in the backtest. The backtest's worst day was between -2%
+  and -4%, which would have halved positions on four days, and it never reached the weekly or 15% limits.

@@ -1,0 +1,142 @@
+{
+ "BTC buy and hold (perp, funding paid)": {
+  "sharpe": -0.4347930030653892,
+  "cagr": -0.24493089125817302,
+  "vol": 0.43166813743272886,
+  "max_dd": -0.5458059391502055,
+  "total": -0.4161030874124597,
+  "days": 699
+ },
+ "PRIMARY long-only, gated": {
+  "sharpe": 0.5902574706280294,
+  "cagr": 0.03852630861769302,
+  "vol": 0.06789769756234876,
+  "max_dd": -0.10448234702909098,
+  "total": 0.07507965289832463,
+  "days": 699,
+  "sharpe_2x": 0.46154399174955824,
+  "bench_sharpe": -0.4347930030653892,
+  "fold_share": 0.375,
+  "dsr": 0.054340403734985526,
+  "checks": {
+   "positive at double costs": true,
+   "beats buy and hold on Sharpe": true,
+   "smaller drawdown than buy and hold": true,
+   "positive in 60% of quarters": false,
+   "deflated Sharpe above 95%": false
+  },
+  "passed": false,
+  "sharpe_90pct_range": [
+   -0.9407588772381433,
+   1.7135328527374785
+  ],
+  "turnover_per_day": 0.03145658529783902,
+  "avg_gross": 0.053175535299297624,
+  "cost_total": 0.01684403437437751,
+  "funding_total": -0.005609813736389094,
+  "by_year": {
+   "2025": 0.0737,
+   "2026": 0.0013
+  },
+  "corr_to_btc": 0.3315844011577389
+ },
+ "control: long-only, no gate": {
+  "sharpe": 0.38115105902620405,
+  "cagr": 0.028789002840140965,
+  "vol": 0.08354407557985463,
+  "max_dd": -0.12211780699748576,
+  "total": 0.055858533197593374,
+  "days": 699,
+  "sharpe_2x": 0.319157098506929,
+  "bench_sharpe": -0.4347930030653892,
+  "fold_share": 0.375,
+  "dsr": 0.03500299466152137,
+  "checks": {
+   "positive at double costs": true,
+   "beats buy and hold on Sharpe": true,
+   "smaller drawdown than buy and hold": true,
+   "positive in 60% of quarters": false,
+   "deflated Sharpe above 95%": false
+  },
+  "passed": false,
+  "sharpe_90pct_range": [
+   -1.040238338161821,
+   1.6121185727837237
+  ],
+  "turnover_per_day": 0.018579124921248122,
+  "avg_gross": 0.12126292967105562,
+  "cost_total": 0.009909493079521714,
+  "funding_total": -0.010553099271897414,
+  "by_year": {
+   "2025": 0.0626,
+   "2026": -0.0064
+  },
+  "corr_to_btc": 0.48727789628615753
+ },
+ "control: long and short, gated": {
+  "sharpe": 0.7309859049202527,
+  "cagr": 0.07734585375953129,
+  "vol": 0.1101230686580175,
+  "max_dd": -0.11907950473197781,
+  "total": 0.15335318159346234,
+  "days": 699,
+  "sharpe_2x": 0.5813288519024653,
+  "bench_sharpe": -0.4347930030653892,
+  "fold_share": 0.625,
+  "dsr": 0.08833772444893279,
+  "checks": {
+   "positive at double costs": true,
+   "beats buy and hold on Sharpe": true,
+   "smaller drawdown than buy and hold": true,
+   "positive in 60% of quarters": true,
+   "deflated Sharpe above 95%": false
+  },
+  "passed": false,
+  "sharpe_90pct_range": [
+   -0.6738260259745543,
+   1.7441627679544511
+  ],
+  "turnover_per_day": 0.0611086644218494,
+  "avg_gross": 0.10709880660797803,
+  "cost_total": 0.03336972875098922,
+  "funding_total": -0.004287063349766475,
+  "by_year": {
+   "2025": -0.0053,
+   "2026": 0.1595
+  },
+  "corr_to_btc": -0.28751924945599466
+ },
+ "control: long and short, no gate": {
+  "sharpe": 0.5397541167800526,
+  "cagr": 0.05874092157792288,
+  "vol": 0.11871655492182176,
+  "max_dd": -0.10088015167375075,
+  "total": 0.11551129555922413,
+  "days": 699,
+  "sharpe_2x": 0.4835639769470032,
+  "bench_sharpe": -0.4347930030653892,
+  "fold_share": 0.625,
+  "dsr": 0.05702131669092611,
+  "checks": {
+   "positive at double costs": true,
+   "beats buy and hold on Sharpe": true,
+   "smaller drawdown than buy and hold": true,
+   "positive in 60% of quarters": true,
+   "deflated Sharpe above 95%": false
+  },
+  "passed": false,
+  "sharpe_90pct_range": [
+   -0.7655630086431562,
+   1.6073291657080016
+  ],
+  "turnover_per_day": 0.045932554541333534,
+  "avg_gross": 0.22071902230293616,
+  "cost_total": 0.024655508227829175,
+  "funding_total": -0.006407485632297557,
+  "by_year": {
+   "2025": -0.0107,
+   "2026": 0.1276
+  },
+  "corr_to_btc": -0.37244827438169786
+ }
+}

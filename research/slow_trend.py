@@ -3,7 +3,7 @@
 Every variant is run and recorded, winners and losers, because the count is needed to judge the winner.
 """
 import itertools
-import json
+
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path

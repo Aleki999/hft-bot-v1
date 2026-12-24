@@ -6,7 +6,6 @@ B: 30-day straddles priced from Binance's volatility index, June 2023 to Decembe
    ratio measured in A. Skipping that step makes selling volatility look far better than it was.
 """
 import itertools
-import json
 import sys
 from pathlib import Path
 
@@ -80,8 +79,25 @@ def main(root: Path):
     return rows, series
 
 
+def quoted(root: Path) -> pd.DataFrame:
+    """Study A: one straddle a day, entered and closed on recorded quotes, hedged every 4 hours."""
+    h, rows = load_hourly(root), []
+    for coin in ("BTC", "ETH"):
+        q = pd.read_parquet(root / f"panel/options_{coin}.parquet")
+        for (tenor, hold), k in itertools.product(((7, 24), (7, 96), (30, 24), (30, 168)), (-1, 1)):
+            t = volbook.quoted_straddles(q, h["open"][coin + "USDT"], tenor, k, hold)
+            net, gross = np.array([x.pnl for x in t]) * 1e4, np.array([x.gross for x in t]) * 1e4
+            rows.append(dict(coin=coin, side="long" if k > 0 else "short", tenor_days=tenor, hold_hours=hold,
+                             trades=len(t), net_bps=net.mean(), gross_bps=gross.mean(), win=(net > 0).mean(),
+                             worst_bps=net.min(), iv=np.mean([x.iv for x in t]), rv=np.mean([x.rv for x in t])))
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    rows, series = main(Path(sys.argv[1] if len(sys.argv) > 1 else "data"))
+    a = quoted(Path(sys.argv[1] if len(sys.argv) > 1 else "data")).round(3)
+    a.to_csv("research/results/vol_quotes.csv", index=False)
+    print(a.to_string())
+    rows, _ = main(Path(sys.argv[1] if len(sys.argv) > 1 else "data"))
     t = pd.DataFrame(rows).T.sort_values("sharpe", ascending=False)
     t.round(4).to_csv("research/results/vol_index.csv")
     print(t[["sharpe", "sharpe_2x", "cagr", "vol", "max_dd", "trades", "net_bps", "gross_bps", "worst_bps", "win"]].round(2).to_string())
