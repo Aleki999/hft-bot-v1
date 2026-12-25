@@ -78,8 +78,15 @@ class PaperBroker:
         self.ib.connect(**self.args)
         try:
             self.account = check_accounts(self.ib.managedAccounts())
-            self.listed = {k: pick(self.ib.reqContractDetails(
-                IBContract(secType="FUT", symbol=c.symbol, currency="USD")), c) for k, c in self.specs.items()}
+            self.listed, self.missing = {}, {}
+            for k, c in self.specs.items():
+                try:
+                    self.listed[k] = pick(self.ib.reqContractDetails(
+                        IBContract(secType="FUT", symbol=c.symbol, currency="USD")), c)
+                except LookupError as e:                 # the other coins can still trade
+                    self.missing[k] = str(e)
+            if not self.listed:
+                raise LookupError(f"IBKR lists none of the contracts: {self.missing}")
         except BaseException:
             self.ib.disconnect()
             raise
@@ -90,6 +97,8 @@ class PaperBroker:
 
     def fetch(self, now: pd.Timestamp) -> dict:
         """Hourly trade prices for the warm-up window, asked for a month at a time."""
+        if self.missing:
+            raise LookupError(f"no IBKR prices for {self.missing}; use --prices coinbase")
         out = {}
         for k, c in self.listed.items():
             got = {}
@@ -99,10 +108,9 @@ class PaperBroker:
                                                    useRTH=False, formatDate=2):
                     got[pd.Timestamp(b.date).tz_convert("UTC")] = float(b.close)
             out[k] = pd.Series(got, dtype=float).sort_index()
-        self.last = {k: s.iloc[-1] for k, s in out.items() if len(s)}
         return tidy(out, now)
 
-    def sync(self, want: dict[str, int], wait_s: float = 60) -> dict:
+    def sync(self, want: dict[str, int], last: dict[str, float], wait_s: float = 60) -> dict:
         """Trade the paper account to the ledger's contracts with limit orders 10 ticks through the last price.
 
         Whatever hasn't filled in a minute is cancelled and tried again next hour.
@@ -118,7 +126,7 @@ class PaperBroker:
             n = want.get(k, 0) - held[k]
             if n:
                 tick = self.specs[k].tick
-                limit = round(self.last[k] / tick + (10 if n > 0 else -10)) * tick
+                limit = round(last[k] / tick + (10 if n > 0 else -10)) * tick
                 o = LimitOrder("BUY" if n > 0 else "SELL", abs(n), round(limit, 8), tif="DAY", outsideRth=True,
                                account=self.account)
                 trades.append(self.ib.placeOrder(c, o))
@@ -132,7 +140,8 @@ class PaperBroker:
         if trades:
             self.ib.sleep(1)
         now = self._held()
-        return {self.specs[k].symbol: dict(held=now[k], wanted=want.get(k, 0)) for k in self.listed}
+        out = {self.specs[k].symbol: dict(held=now[k], wanted=want.get(k, 0)) for k in self.listed if now[k] or want.get(k)}
+        return out | {self.specs[k].symbol: "not listed by IBKR" for k in self.missing if want.get(k)}
 
     def _held(self) -> dict[str, int]:
         by_id = {p.contract.conId: int(p.position) for p in self.ib.positions(self.account)}

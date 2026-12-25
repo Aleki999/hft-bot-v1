@@ -6,16 +6,17 @@ without a broker login. Endpoints as documented in https://github.com/coinbase/c
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import pandas as pd
 
 from .ibkr import tidy
 from .strategy import WARMUP_HOURS
-from .venue import Contract
+from .venue import PERPS, Contract
 
 API = "https://api.coinbase.com/api/v3/brokerage/market"
-PRODUCTS = {"BIP": "BIP-20DEC30-CDE", "ETP": "ETP-20DEC30-CDE"}
+PRODUCTS = {c.symbol: f"{c.symbol}-20DEC30-CDE" for c in PERPS.values()}
 LISTED = pd.Timestamp("2025-07-21", tz="UTC")
 PAGE = 300                                       # hours per request; the limit is 350
 
@@ -55,12 +56,12 @@ def quote(c: httpx.Client, product: str) -> dict:
 
 def fetch(contracts: dict[str, Contract], now: pd.Timestamp) -> dict:
     """What PaperAccount.step needs, for live prices."""
-    bars, funding = {}, {}
-    with httpx.Client(timeout=20) as c:
-        for k, spec in contracts.items():
-            q = quote(c, PRODUCTS[spec.symbol])
-            if abs(q["size"] / spec.size - 1) > 1e-9:
-                raise ValueError(f"{spec.symbol} is {q['size']} coins per contract, expected {spec.size}")
-            funding[k] = q["funding"]
-            bars[k] = candles(c, PRODUCTS[spec.symbol], now - pd.Timedelta(hours=WARMUP_HOURS), now)["close"]
-    return {**tidy(bars, now), "funding_now": funding}
+    def one(spec: Contract):
+        q = quote(c, PRODUCTS[spec.symbol])
+        if abs(q["size"] / spec.size - 1) > 1e-9:
+            raise ValueError(f"{spec.symbol} is {q['size']} coins per contract, expected {spec.size}")
+        return q["funding"], candles(c, PRODUCTS[spec.symbol], now - pd.Timedelta(hours=WARMUP_HOURS), now)["close"]
+
+    with httpx.Client(timeout=20) as c, ThreadPoolExecutor(4) as ex:
+        got = dict(zip(contracts, ex.map(one, contracts.values())))
+    return {**tidy({k: b for k, (_, b) in got.items()}, now), "funding_now": {k: f for k, (f, _) in got.items()}}

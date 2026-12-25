@@ -122,7 +122,7 @@ def _read(path: Path, cols: list[str] | None) -> pd.DataFrame:
     with zipfile.ZipFile(path) as z, z.open(z.namelist()[0]) as f:
         first = f.readline().decode()
     has_header = not first.split(",")[0].strip().isdigit()
-    return pd.read_csv(path, header=0 if has_header else None,
+    return pd.read_csv(path, compression="zip", header=0 if has_header else None,
                        names=cols if cols and not has_header else None)
 
 

@@ -168,6 +168,43 @@ Everything above used Binance's prices. Coinbase publishes hourly prices for the
   Only the current rate is published, so the past can't be checked. It is charged on what is held, which averages
   under a tenth of the account.
 
+## 8. More coins: yes, 15 instead of 2
+
+IBKR's commission page lists 20 crypto perpetuals, all at the same fee per contract. The rules were left alone
+and four books were compared. The bar was set before the first run: a wider book had to beat Bitcoin and Ether alone
+on both Sharpe and worst fall, at normal and double costs, on 2020-2024 and on the contracts' own prices. No coin
+was picked or dropped for its past result.
+
+$10,000 account, normal costs:
+
+| Book | Aug 2020 to Dec 2024, a year | Sharpe | Worst fall | Contracts' own prices, 21 Jul 2025 to 24 Dec 2026, total | Sharpe | Worst fall |
+|---|---|---|---|---|---|---|
+| Bitcoin and Ether | 11.5% | 1.02 | -14.9% | -4.4% | -0.36 | -14.4% |
+| ... plus SOL and XRP | 14.8% | 1.34 | -8.1% | -1.9% | -0.12 | -14.8% |
+| **15 affordable contracts** | 15.3% | 1.48 | -6.8% | +5.4% | 0.44 | -12.0% |
+| All 20 | 15.6% | 1.52 | -5.3% | +0.1% | 0.05 | -10.5% |
+
+"Affordable" means under 30 bps a side at today's price and over $1 million traded a day. That leaves out ADA,
+AVAX, DOT and 1000SHIB (small contracts, so the fixed fee bites) and BCH (thin trading). The 15 are BTC, ETH, SOL,
+XRP, ZEC, HYPE, ENA, LINK, XLM, SUI, ONDO, DOGE, 1000PEPE, HBAR and LTC.
+
+- **The 15 and the full 20 passed. Adding only SOL and XRP did not**, because its worst fall was slightly deeper on
+  the contracts' own prices. The bot now trades the 15, the cheaper of the two that passed.
+- **At double costs** the 15 made 11.6% a year in 2020-2024 and +3.2% in total on the contracts' own prices.
+- **No single coin carries it.** Leaving out any one of the 15 keeps the result on the contracts' own prices between
+  +3.0% (without SUI) and +8.4% (without BTC). SOL alone added about nothing there and XRP 1.3%.
+- **This is weak evidence.** On January 2025 to November 2026 the 15 made 5.3% a year against 3.4%, but the 90% range
+  of the Sharpe difference is -0.89 to 1.11. On the contracts' own prices it is 0.06 to 1.53, over 17 months.
+- **The wider books are flattered.** Today's list holds coins that did well enough to get a contract, and the filter
+  uses today's prices and trading volume, which a trader in 2025 did not have.
+- **Slippage is now measured for the added coins**: 2 to 6 bps on a $1,000 order for those traded, from 20 looks at
+  the order book on one holiday evening. The first run assumed one tick; the verdicts were the same.
+- **Funding was high on some coins** on that date, about 39% a year on ZEC and 24% on HYPE. The paper trader
+  charges the live rate.
+
+`research/more_coins.py` reruns this. "Affordable" there follows current prices, while the bot's list is fixed in
+`hftbot/venue.py`.
+
 ## What came from the X threads
 
 Sources: [MAX's prompt](https://x.com/MAXdeg0/status/2136130104736489814) and

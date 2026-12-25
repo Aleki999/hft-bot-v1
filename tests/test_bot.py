@@ -261,7 +261,7 @@ def test_ibkr_prices_give_the_same_targets_as_the_panel_and_drop_the_open_bar(ma
         assert b.listed["BTCUSDT"].lastTradeDateOrContractMonth == "20301220"
         d = b.fetch(now)
         with pytest.raises(NotPaper):
-            b.sync({"BTCUSDT": 1})                                        # read-only by default
+            b.sync({"BTCUSDT": 1}, {})                                      # read-only by default
     assert d["close"].index[-1] == market["close"].index[-2]
     cfg = Config(universes=(2,), gate=False)
     want = target({k: v[list(SPECS)].iloc[:-1] for k, v in market.items()}, cfg).iloc[-1]
@@ -269,17 +269,36 @@ def test_ibkr_prices_give_the_same_targets_as_the_panel_and_drop_the_open_bar(ma
 
 
 def test_sync_reaches_the_ledger_and_retries_unfilled_orders(market):
-    now = market["close"].index[-1] + pd.Timedelta(hours=1)
+    last = market["close"].iloc[-1].to_dict()
     ib = FakeIB(market["close"], fills=False)
     with PaperBroker("127.0.0.1", 4002, SPECS, readonly=False, ib=ib) as b:
-        b.fetch(now)
-        assert b.sync({"BTCUSDT": 3}, wait_s=1)["BIP"] == dict(held=0, wanted=3) and ib.cancelled
+        assert b.sync({"BTCUSDT": 3}, last, wait_s=1)["BIP"] == dict(held=0, wanted=3) and ib.cancelled
         ib.fills = True
-        assert b.sync({"BTCUSDT": 3})["BIP"]["held"] == 3
+        assert b.sync({"BTCUSDT": 3}, last)["BIP"]["held"] == 3
         n = len(ib.sent)
-        b.sync({"BTCUSDT": 3})
+        b.sync({"BTCUSDT": 3}, last)
         assert len(ib.sent) == n                                          # already there, nothing sent
-        assert b.sync({})["BIP"]["held"] == 0 and ib.sent[-1].action == "SELL"
+        assert b.sync({}, last) == {} and ib.sent[-1].action == "SELL" and not any(n for _, n in ib.pos.values())
+
+
+def test_a_coin_the_broker_does_not_list_is_reported_and_the_rest_still_trade(market):
+    last = market["close"].iloc[-1].to_dict()
+    specs = {**SPECS, "ADAUSDT": venue.Contract("ADP", 1000, 0.31, 1e-4)}
+    ib = FakeIB(market["close"])
+    ask = ib.reqContractDetails
+    ib.reqContractDetails = lambda q: [] if q.symbol == "ADP" else ask(q)
+    with PaperBroker("127.0.0.1", 4002, specs, readonly=False, ib=ib) as b:
+        got = b.sync({"BTCUSDT": 3, "ADAUSDT": 1}, last)
+        assert got["BIP"]["held"] == 3 and got["ADP"] == "not listed by IBKR"
+        with pytest.raises(LookupError, match="coinbase"):
+            b.fetch(market["close"].index[-1])
+
+
+def test_slippage_is_a_tick_or_the_measured_gap_whichever_is_more():
+    c = venue.Contract("X", 10, 0.3, 0.01, slip_bps=5)
+    assert c.cost(1.0) == pytest.approx(0.3 + 0.01 * 10)
+    assert c.cost(100.0) == pytest.approx(0.3 + 0.05 * 10)
+    assert len(venue.PERPS) == 20 and len(venue.BOOK) == 15
 
 
 def test_a_dead_feed_freezes_the_account(market, tmp_path):

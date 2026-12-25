@@ -3,6 +3,7 @@
     python -m hftbot.paper --state state/paper.json             # one step; run hourly from cron
     python -m hftbot.paper --state state/paper.json --loop      # or keep it running
     python -m hftbot.paper --state state/paper.json --submit    # also mirror it in an IBKR *paper* account
+    python -m hftbot.paper --check                              # which contracts that IBKR login can see
 
 Prices come from Coinbase, whose US exchange lists the contracts, and need no account. `--prices ibkr` and
 `--submit` need TWS or IB Gateway logged in to a paper account (`pip install -e ".[ibkr]"`). Orders can only
@@ -22,12 +23,12 @@ import pandas as pd
 
 from .risk import CircuitBreaker, Snapshot, apply
 from .strategy import Config, target
-from .venue import NANO, Contract, rebalance
+from .venue import BOOK, Contract, rebalance
 
 
 class PaperAccount:
     def __init__(self, path: Path, equity: float = 10_000.0, cfg: Config | None = None,
-                 contracts: dict[str, Contract] = NANO):
+                 contracts: dict[str, Contract] = BOOK):
         self.path, self.contracts = Path(path), contracts
         self.cfg = cfg or Config(universes=(len(contracts),))
         self.breaker = CircuitBreaker(self.path.with_suffix(".LOCKED"))
@@ -66,7 +67,7 @@ class PaperAccount:
             old = s["units"].get(k, 0)
             new = rebalance(want.get(k, 0.0), old, eq, float(px[k]), c.size, self.cfg.band)
             if new != old:
-                s["equity"] -= abs(new - old) * c.cost()
+                s["equity"] -= abs(new - old) * c.cost(float(px[k]))
                 trades[c.symbol] = new - old
             if new:
                 units[k] = new
@@ -96,20 +97,29 @@ def main() -> None:
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=4002, help="4002 = IB Gateway paper, 7497 = TWS paper")
     p.add_argument("--submit", action="store_true", help="also place the trades in the IBKR paper account")
+    p.add_argument("--check", action="store_true", help="list which contracts IBKR shows this login, then stop")
     p.add_argument("--loop", action="store_true")
     a = p.parse_args()
     acct = PaperAccount(a.state, a.equity)
+    if a.check:
+        with PaperBroker(a.host, a.port, acct.contracts) as broker:
+            for k, c in acct.contracts.items():
+                print(f"{k.removesuffix('USDT'):9} {c.symbol:4} {broker.missing.get(k, 'listed')}")
+        return
     while True:
         try:
             now = pd.Timestamp.now(tz="UTC")
-            if a.prices == "coinbase" and not a.submit:
-                rec = acct.step(coinbase.fetch(acct.contracts, now), now)
-            else:
+            if a.prices == "coinbase":
+                prices = coinbase.fetch(acct.contracts, now)
+            if a.prices == "ibkr" or a.submit:
                 with PaperBroker(a.host, a.port, acct.contracts, readonly=not a.submit) as broker:
-                    ours = broker.fetch(now)             # also gives the prices that orders are based on
-                    rec = acct.step(coinbase.fetch(acct.contracts, now) if a.prices == "coinbase" else ours, now)
+                    if a.prices == "ibkr":
+                        prices = broker.fetch(now)
+                    rec = acct.step(prices, now)
                     if a.submit:
-                        rec["broker"] = broker.sync(acct.s["units"])
+                        rec["broker"] = broker.sync(acct.s["units"], prices["close"].iloc[-1].to_dict())
+            else:
+                rec = acct.step(prices, now)
             print(json.dumps(rec), flush=True)
         except Exception as e:
             if not a.loop:
