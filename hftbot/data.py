@@ -7,11 +7,14 @@ so a coin that later died (EOS) stays in: picking today's survivors would flatte
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
+import time
 import zipfile
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
+import httpx
 import numpy as np
 import pandas as pd
 
@@ -35,36 +38,78 @@ def _list(client, prefix: str, folders: bool = False) -> list[str]:
         marker = re.findall(r"<NextMarker>([^<]*)", t)[0]
 
 
-def download(root: Path) -> None:
-    import httpx
+def _keys(c, ex) -> list[str]:
+    syms = [p.split("/")[-2] for p in _list(c, UM + "klines/", folders=True)]
+    syms = [s for s in syms if s.endswith("USDT") and "_" not in s]
+    listing = dict(zip(syms, ex.map(lambda s: _list(c, f"{UM}klines/{s}/1h/"), syms)))
+    uni = [s for s, k in listing.items() if any(f"-{UNIVERSE_MONTH}.zip" in x for x in k)]
+    keys = [k for s in uni for k in listing[s]]
+    for f in ex.map(lambda s: _list(c, f"{UM}fundingRate/{s}/"), uni):
+        keys += f
+    for s in FAST_SYMBOLS:
+        keys += _list(c, f"{UM}klines/{s}/1m/")
+    for s in ("BTC", "ETH"):
+        keys += _list(c, f"{OPT}EOHSummary/{s}USDT/") + _list(c, f"{OPT}BVOLIndex/{s}BVOLUSDT/")
+    return keys
 
-    raw = root / "raw"
-    raw.mkdir(parents=True, exist_ok=True)
-    with httpx.Client(timeout=60) as c, ThreadPoolExecutor(16) as ex:
-        syms = [p.split("/")[-2] for p in _list(c, UM + "klines/", folders=True)]
-        syms = [s for s in syms if s.endswith("USDT") and "_" not in s]
-        listing = dict(zip(syms, ex.map(lambda s: _list(c, f"{UM}klines/{s}/1h/"), syms)))
-        uni = [s for s, k in listing.items() if any(f"-{UNIVERSE_MONTH}.zip" in x for x in k)]
-        keys = [k for s in uni for k in listing[s]]
-        for f in ex.map(lambda s: _list(c, f"{UM}fundingRate/{s}/"), uni):
-            keys += f
-        for s in FAST_SYMBOLS:
-            keys += _list(c, f"{UM}klines/{s}/1m/")
-        for s in ("BTC", "ETH"):
-            keys += _list(c, f"{OPT}EOHSummary/{s}USDT/") + _list(c, f"{OPT}BVOLIndex/{s}BVOLUSDT/")
 
-        def get(key: str) -> None:
-            f = raw / key.split("/", 1)[1].replace("/", "_")
-            if f.exists():
-                return
+def _file(root: Path, key: str) -> Path:
+    return root / "raw" / key.split("/", 1)[1].replace("/", "_")
+
+
+def matches(content: bytes, checksum: str) -> bool:
+    """Binance publishes `<sha256>  <file name>` next to every file."""
+    return hashlib.sha256(content).hexdigest() == checksum.split()[0].lower()
+
+
+def _get(c, key: str, tries: int = 4) -> bytes:
+    for i in range(tries):
+        try:
             r = c.get(FILES + key)
-            r.raise_for_status()
-            tmp = f.with_suffix(".part")
-            tmp.write_bytes(r.content)
-            tmp.rename(f)
+            if r.status_code < 500:
+                r.raise_for_status()
+                return r.content
+        except httpx.TransportError:
+            pass
+        time.sleep(2**i)
+    raise ConnectionError(f"gave up on {key}")
 
-        print(f"{len(uni)} coins, {len(keys)} files")
-        list(ex.map(get, keys))
+
+def download(root: Path) -> None:
+    """Fetch what is missing. A file that doesn't match Binance's own checksum is never saved."""
+    (root / "raw").mkdir(parents=True, exist_ok=True)
+
+    def one(key: str) -> None:
+        f = _file(root, key)
+        if f.exists():
+            return
+        body = _get(c, key)
+        if not matches(body, _get(c, key + ".CHECKSUM").decode()):
+            raise ValueError(f"{key} does not match its checksum")
+        tmp = f.with_suffix(".part")
+        tmp.write_bytes(body)
+        tmp.rename(f)
+
+    with httpx.Client(timeout=60) as c, ThreadPoolExecutor(16) as ex:
+        keys = _keys(c, ex)
+        print(f"{len(keys)} files")
+        list(ex.map(one, keys))
+
+
+def verify(root: Path) -> list[str]:
+    """Names of files on disk that differ from what Binance publishes today. Nothing is changed."""
+    def one(key: str) -> str | None:
+        f = _file(root, key)
+        if f.exists() and not matches(f.read_bytes(), _get(c, key + ".CHECKSUM").decode()):
+            return f.name
+        return None
+
+    with httpx.Client(timeout=60) as c, ThreadPoolExecutor(32) as ex:
+        keys = _keys(c, ex)
+        bad = [x for x in ex.map(one, keys) if x]
+    have = sum(_file(root, k).exists() for k in keys)
+    print(f"{have} of {len(keys)} files on disk, {len(bad)} differ from Binance's checksum", *bad, sep="\n")
+    return bad
 
 
 # -- parsing -------------------------------------------------------------------------------------
@@ -148,11 +193,13 @@ def load_minute(root: Path, sym: str) -> pd.DataFrame:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Fetch the free Binance archive and build the panels")
-    p.add_argument("step", choices=["download", "build", "all"])
+    p.add_argument("step", choices=["download", "verify", "build", "all"])
     p.add_argument("--root", type=Path, default=Path("data"))
     a = p.parse_args()
     if a.step in ("download", "all"):
         download(a.root)
+    if a.step == "verify" and verify(a.root):
+        raise SystemExit(1)
     if a.step in ("build", "all"):
         build(a.root)
 

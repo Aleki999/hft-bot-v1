@@ -11,6 +11,7 @@ dependencies = ["numpy", "pandas", "pyarrow", "scipy", "numba", "httpx"]
 [project.optional-dependencies]
 dev = ["pytest", "ib_async"]
 ibkr = ["ib_async"]
+ml = ["catboost==1.2.10", "mlforecast==1.1.0", "tsfresh==0.22.0"]
 nautilus = ["nautilus_trader"]
 
 [tool.setuptools]

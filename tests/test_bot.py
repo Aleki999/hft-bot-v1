@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from hftbot import engine, greeks as g, signals, validate, venue, volbook
+from hftbot import data, engine, greeks as g, signals, validate, venue, volbook
 from hftbot.ibkr import NotPaper, PaperBroker, tidy
 from hftbot.paper import PaperAccount
 from hftbot.risk import CircuitBreaker, Snapshot, State, apply
@@ -146,6 +146,38 @@ def test_orange_only_reduces():
     got = apply(State.ORANGE, {"A": 0.3, "B": -0.1, "C": -0.1, "D": 0.2}, held)
     assert got == {"A": 0.2, "B": -0.1, "C": 0.0, "D": 0.0}
     assert set(apply(State.RED, {"A": 1.0}, held).values()) == {0.0}
+
+
+# -- data and research ---------------------------------------------------------------------------
+def test_a_corrupted_download_is_never_saved(tmp_path, monkeypatch):
+    good = b"prices"
+    line = data.hashlib.sha256(good).hexdigest() + "  x.zip"
+    assert data.matches(good, line) and not data.matches(b"pricez", line)
+    monkeypatch.setattr(data, "_keys", lambda c, ex: ["data/x.zip"])
+    monkeypatch.setattr(data, "_get", lambda c, k: line.encode() if k.endswith("CHECKSUM") else b"pricez")
+    with pytest.raises(ValueError, match="checksum"):
+        data.download(tmp_path)
+    assert not list((tmp_path / "raw").iterdir())
+    monkeypatch.setattr(data, "_get", lambda c, k: line.encode() if k.endswith("CHECKSUM") else good)
+    data.download(tmp_path)
+    assert data.verify(tmp_path) == []
+    (tmp_path / "raw/x.zip").write_bytes(b"tampered")
+    assert data.verify(tmp_path) == ["x.zip"]
+
+
+def test_model_features_never_see_the_day_they_predict():
+    pytest.importorskip("catboost"), pytest.importorskip("mlforecast"), pytest.importorskip("tsfresh")
+    from research import ml_overlay as m
+
+    ix = pd.date_range("2024-01-01", periods=170)
+    r = pd.DataFrame(np.random.default_rng(0).normal(0, 0.03, (170, 2)), ix, ["BTCUSDT", "ETHUSDT"])
+    changed = r.copy()
+    changed.iloc[150:] += 0.5                                              # rewrite day 150 and later
+    for f in (m.lag_features, m.windows, m.shape_features):
+        a, b = (f(x).loc[ix[140]:ix[150]] for x in (r, changed))            # day 150's row must not move
+        assert len(a) == 22
+        pd.testing.assert_frame_equal(a, b)
+        assert not f(r).loc[ix[151]].equals(f(changed).loc[ix[151]])
 
 
 # -- whole contracts and Interactive Brokers -----------------------------------------------------

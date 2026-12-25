@@ -119,6 +119,31 @@ standing in for contracts that mostly did not exist yet.
 - The fall limit in the circuit breaker is 15%, and the backtested nano accounts came within a point of it or passed it. Expect it to
   trigger at some point.
 
+## 6. Ideas from 20 repositories: 5 variants, none adopted
+
+Which repositories, and whether they are safe: [REPO_REVIEW.md](REPO_REVIEW.md). The variants and the rule for
+adopting one were fixed before the first run. The test runs from July 2021 to December 2024, with models refitted
+every quarter on earlier data only, on the $10,000 nano account. 2025 and 2026 were not touched.
+
+| | A year | Sharpe | Sharpe, double costs | Worst fall | Sharpe against the current bot, 90% range |
+|---|---|---|---|---|---|
+| current bot | +10.5% | 1.00 | 0.82 | -11.0% |  |
+| CatBoost filter | +6.6% | 0.86 | 0.61 | -7.7% | -0.76 to +0.39 |
+| DLinear filter | +8.9% | 0.99 | 0.73 | -6.8% | -0.36 to +0.35 |
+| tsfresh filter | +5.7% | 0.76 | 0.54 | -8.8% | -0.80 to +0.28 |
+| CatBoost alone | +5.2% | 0.35 | 0.09 | -32.9% | -1.55 to +0.33 |
+| More indicators | +8.4% | 0.77 | 0.52 | -15.5% | -0.39 to -0.07 |
+
+- To be adopted, the whole range in the last column had to be above zero. None is, and no variant has a higher
+  Sharpe than the current bot.
+- The models can't call direction. They were right on 50% (CatBoost), 51% (DLinear) and 52% (tsfresh) of days,
+  while always answering "up" would have been right on 53%.
+- The filters did have smaller falls, mostly because they hold less.
+- That makes 279 variants tested on development data in total, besides the re-runs in section 5.
+
+Two checks came out clean. All 7,926 price files match Binance's published checksums, and the option prices and
+five of the Greeks match FinancePy on 1,000 random options.
+
 ## What came from the X threads
 
 Sources: [MAX's prompt](https://x.com/MAXdeg0/status/2136130104736489814) and

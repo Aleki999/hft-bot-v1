@@ -12,6 +12,7 @@ has no live-trading switch. Not financial advice.
 | Does it work over days and weeks? | Yes in 2020 to 2024, weakly in 2025 and 2026. |
 | Do delta-hedged options make money, long or short volatility? | Not reliably. Costs were larger than the edge. |
 | Does it survive a move to Interactive Brokers? | Mostly. Two coins instead of 30 means a similar return with bigger falls. |
+| Do machine learning or more indicators improve it? | No. Five variants were tested and none beat the plain rules. |
 | Is the final strategy proven? | No. It made money on data it had never seen, but the period is short and luck can't be ruled out. |
 
 The final strategy on the locked period, January 2025 to November 2026, which was used once:
@@ -27,7 +28,8 @@ Bitcoin (BIP) and nano Ether (ETP) perpetual futures**, in whole contracts with 
 $10,000 account made +6.5% (3.4% a year) with a worst fall of -14.6%. Those dates had already been looked at, so
 this is a re-check, not a second test on unseen data.
 
-Full numbers, including every losing variant: [docs/RESULTS.md](docs/RESULTS.md).
+Full numbers, including every losing variant: [docs/RESULTS.md](docs/RESULTS.md). Safety review of 20 outside
+repositories: [docs/REPO_REVIEW.md](docs/REPO_REVIEW.md).
 
 ## The strategy
 
@@ -53,6 +55,7 @@ python research/final_test.py data
 pip install -e ".[nautilus]" && python research/nautilus_check.py data
 
 python research/venue_check.py data                # the same rules on IBKR contracts
+pip install -e ".[ml]" && python research/ml_overlay.py data
 ```
 
 ### Paper trading on Interactive Brokers
@@ -86,5 +89,5 @@ hftbot/risk.py       circuit breaker
 hftbot/venue.py      IBKR contracts and fees, whole-contract backtester
 hftbot/ibkr.py       IBKR connection, paper accounts only
 hftbot/paper.py      paper trader
-research/            the five studies, the NautilusTrader check and their results
+research/            the six studies, the NautilusTrader check and their results
 ```
