@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from hftbot import data, engine, greeks as g, signals, validate, venue, volbook
+from hftbot import coinbase, data, engine, greeks as g, signals, validate, venue, volbook
 from hftbot.ibkr import NotPaper, PaperBroker, tidy
 from hftbot.paper import PaperAccount
 from hftbot.risk import CircuitBreaker, Snapshot, State, apply
@@ -288,6 +288,46 @@ def test_a_dead_feed_freezes_the_account(market, tmp_path):
     old.loc[old.index[-5]:, "ETHUSDT"] = np.nan                           # one contract stops trading
     d = tidy({k: old[k].dropna() for k in SPECS}, now)
     assert PaperAccount(tmp_path / "p.json", contracts=SPECS).step(d, now)["why"] == "stale prices"
+
+
+def test_coinbase_prices_page_through_history_and_check_the_contract(market, monkeypatch):
+    c = market["close"]
+    now = c.index[-1] + pd.Timedelta(minutes=30)
+    calls = []
+
+    def fake(client, path, **q):
+        if path == "/product_book":
+            return {"pricebook": {"bids": [{"price": "99"}], "asks": [{"price": "101"}]}}
+        spec = next(s for s in SPECS.values() if coinbase.PRODUCTS[s.symbol] in path)
+        if not path.endswith("candles"):
+            return {"future_product_details": {"contract_size": str(spec.size), "funding_rate": "0.00001"}}
+        calls.append(q)
+        s = c[next(k for k, v in SPECS.items() if v is spec)]
+        s = s[(s.index.as_unit("s").asi8 >= q["start"]) & (s.index.as_unit("s").asi8 <= q["end"])]
+        assert len(s) <= 350                                              # Coinbase's limit
+        return {"candles": [{"start": str(int(t.timestamp())), **dict.fromkeys(("open", "high", "low", "close", "volume"), str(x))}
+                            for t, x in s.items()][::-1]}
+
+    monkeypatch.setattr(coinbase, "_get", fake)
+    d = coinbase.fetch(SPECS, now)
+    want = c[list(SPECS)].iloc[:-1]                                       # the last bar is still forming
+    pd.testing.assert_frame_equal(d["close"], want.loc[d["close"].index[0]:], check_freq=False)
+    assert len(calls) > 2 and d["funding_now"] == {"BTCUSDT": 1e-5, "ETHUSDT": 1e-5}
+    with pytest.raises(ValueError, match="coins per contract"):
+        coinbase.fetch({**SPECS, "BTCUSDT": venue.Contract("BIP", 0.7, 0.3, 5.0)}, now)
+
+
+def test_the_ledger_charges_funding_for_every_hour_held(market, tmp_path):
+    two = {k: v[list(SPECS)] for k, v in market.items()}
+    cfg, eq = Config(gate=False, universes=(2,)), []
+    for rate in (0.0, 1e-3):
+        acct = PaperAccount(tmp_path / f"{rate}.json", 10_000, cfg, SPECS)
+        for i in (-6, -5):                                                # one hour, same prices, two rates
+            d = {k: v.iloc[:i] for k, v in two.items()} | {"funding_now": dict.fromkeys(SPECS, rate)}
+            value = sum(n * SPECS[k].size * d["close"][k].iloc[-1] for k, n in acct.s["units"].items())
+            acct.step(d, d["close"].index[-1] + pd.Timedelta(hours=1))
+        eq.append(acct.s["equity"])
+    assert value > 0 and eq[0] - eq[1] == pytest.approx(value * 1e-3)
 
 
 # -- paper trader --------------------------------------------------------------------------------

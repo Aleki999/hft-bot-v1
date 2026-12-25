@@ -1,15 +1,15 @@
-"""Paper trader: the strategy on live Interactive Brokers prices, in whole contracts, with pretend money.
+"""Paper trader: the strategy on live prices of the nano perpetual futures, in whole contracts, with pretend money.
 
     python -m hftbot.paper --state state/paper.json             # one step; run hourly from cron
     python -m hftbot.paper --state state/paper.json --loop      # or keep it running
-    python -m hftbot.paper --state state/paper.json --submit    # also mirror it in the IBKR *paper* account
+    python -m hftbot.paper --state state/paper.json --submit    # also mirror it in an IBKR *paper* account
 
-Needs TWS or IB Gateway logged in to a paper account (`pip install -e ".[ibkr]"`). Without --submit nothing
-is sent to the broker. With it, orders can only reach a paper account; see `hftbot/ibkr.py`.
+Prices come from Coinbase, whose US exchange lists the contracts, and need no account. `--prices ibkr` and
+`--submit` need TWS or IB Gateway logged in to a paper account (`pip install -e ".[ibkr]"`). Orders can only
+reach a paper account; see `hftbot/ibkr.py`.
 
-The ledger here is in US dollars and assumes a fill at the last price plus one tick and all fees. It leaves
-out the perpetuals' funding payments, which IBKR's API does not report as a price series; in the backtest they
-cost 0.4% a year in 2025 and 2026 and 2.4% a year before that.
+The ledger is in US dollars. It assumes a fill at the last price plus one tick and all fees, and charges funding
+at the current hourly rate when the price source gives one (Coinbase does, IBKR does not).
 """
 from __future__ import annotations
 
@@ -44,6 +44,10 @@ class PaperAccount:
             return {"action": "no new bar"}
         px = close.ffill().iloc[-1]
         pnl = sum(u * spec[k].size * (px[k] - s["px"][k]) for k, u in s["units"].items())
+        if s["last"]:                                    # positive rate: longs pay
+            hours = (bar - pd.Timestamp(s["last"])) / pd.Timedelta(hours=1)
+            rate = data.get("funding_now", {})
+            pnl -= sum(u * spec[k].size * px[k] * rate.get(k, 0.0) * hours for k, u in s["units"].items())
         s["equity"] += pnl
         s["peak"] = max(s["peak"], s["equity"])
         eq = s["equity"]
@@ -82,11 +86,13 @@ class PaperAccount:
 
 
 def main() -> None:
+    from . import coinbase
     from .ibkr import PaperBroker
 
-    p = argparse.ArgumentParser(description="Paper-trade the trend strategy on Interactive Brokers prices")
+    p = argparse.ArgumentParser(description="Paper-trade the trend strategy on live prices")
     p.add_argument("--state", type=Path, default=Path("state/paper.json"))
     p.add_argument("--equity", type=float, default=10_000, help="pretend US dollars to start with")
+    p.add_argument("--prices", choices=["coinbase", "ibkr"], default="coinbase")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=4002, help="4002 = IB Gateway paper, 7497 = TWS paper")
     p.add_argument("--submit", action="store_true", help="also place the trades in the IBKR paper account")
@@ -95,11 +101,15 @@ def main() -> None:
     acct = PaperAccount(a.state, a.equity)
     while True:
         try:
-            with PaperBroker(a.host, a.port, acct.contracts, readonly=not a.submit) as broker:
-                now = pd.Timestamp.now(tz="UTC")
-                rec = acct.step(broker.fetch(now), now)
-                if a.submit:
-                    rec["broker"] = broker.sync(acct.s["units"])
+            now = pd.Timestamp.now(tz="UTC")
+            if a.prices == "coinbase" and not a.submit:
+                rec = acct.step(coinbase.fetch(acct.contracts, now), now)
+            else:
+                with PaperBroker(a.host, a.port, acct.contracts, readonly=not a.submit) as broker:
+                    ours = broker.fetch(now)             # also gives the prices that orders are based on
+                    rec = acct.step(coinbase.fetch(acct.contracts, now) if a.prices == "coinbase" else ours, now)
+                    if a.submit:
+                        rec["broker"] = broker.sync(acct.s["units"])
             print(json.dumps(rec), flush=True)
         except Exception as e:
             if not a.loop:

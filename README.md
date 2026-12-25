@@ -26,7 +26,8 @@ The final strategy on the locked period, January 2025 to November 2026, which wa
 That test used 30 coins on Binance. The paper trader now runs the same rules on **Interactive Brokers' nano
 Bitcoin (BIP) and nano Ether (ETP) perpetual futures**, in whole contracts with IBKR's fees. On the same dates a
 $10,000 account made +6.5% (3.4% a year) with a worst fall of -14.6%. Those dates had already been looked at, so
-this is a re-check, not a second test on unseen data.
+this is a re-check, not a second test on unseen data. **On the contracts' own prices, which start in July 2025, the
+bot lost 4.4% to November 2026** while Bitcoin fell 49%.
 
 Full numbers, including every losing variant: [docs/RESULTS.md](docs/RESULTS.md). Safety review of 20 outside
 repositories: [docs/REPO_REVIEW.md](docs/REPO_REVIEW.md).
@@ -56,24 +57,27 @@ pip install -e ".[nautilus]" && python research/nautilus_check.py data
 
 python research/venue_check.py data                # the same rules on IBKR contracts
 pip install -e ".[ml]" && python research/ml_overlay.py data
+python research/contract_check.py data             # the contracts' own prices
 ```
 
-### Paper trading on Interactive Brokers
+### Paper trading
+
+```bash
+python -m hftbot.paper --loop                      # pretend $10,000, live prices, no account needed
+```
+
+Leave it running on a computer that stays on. It decides once an hour and writes to `state/`. Prices come from
+Coinbase's public feed for the same contracts Interactive Brokers trades. This has been run on the live feed.
+
+To place the trades in an Interactive Brokers **paper** account as well:
 
 1. In your IBKR account, turn on futures permission for US crypto and a market data subscription for Coinbase
    Derivatives, and share the data with your paper account.
 2. Log in to TWS or IB Gateway **with the paper login**, and enable API connections in its settings.
-3. Run it on the same machine:
-
-```bash
-pip install -e ".[ibkr]"
-python -m hftbot.paper --loop                      # pretend $10,000, nothing sent to the broker
-python -m hftbot.paper --loop --submit             # also mirror the trades in the IBKR paper account
-```
+3. On the same machine, run `pip install -e ".[ibkr]"` and then `python -m hftbot.paper --loop --submit`.
 
 Use `--port 7497` for TWS; the default 4002 is IB Gateway. Any other port, or a login that includes a real
-account, is refused. The connection has been tested against a stand-in for IBKR's API, **not yet against a real
-login**, so check the first few hours of output, starting without `--submit`.
+account, is refused. This part has been tested against a stand-in for IBKR's API, **not yet against a real login**.
 
 ## Layout
 
@@ -87,7 +91,8 @@ hftbot/greeks.py     Black-Scholes and its partial derivatives
 hftbot/volbook.py    delta-hedged straddles
 hftbot/risk.py       circuit breaker
 hftbot/venue.py      IBKR contracts and fees, whole-contract backtester
+hftbot/coinbase.py   live public prices for those contracts
 hftbot/ibkr.py       IBKR connection, paper accounts only
 hftbot/paper.py      paper trader
-research/            the six studies, the NautilusTrader check and their results
+research/            the seven studies, the NautilusTrader check and their results
 ```

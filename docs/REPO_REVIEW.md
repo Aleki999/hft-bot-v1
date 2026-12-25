@@ -21,7 +21,7 @@ this way, some very large files were skipped, and the packages they depend on we
 | Time-Series-Library | MIT | Clean; loads model files in a way that can run code, so only load your own | **Tested** DLinear, its simplest model, rewritten without PyTorch. Not adopted. The larger networks need far more data than two coins give. |
 | finta | LGPL-3 | Clean, but no updates since 2022, and some functions call a pandas method that no longer exists | **Tested** three of its indicators, rewritten from public formulas. Not adopted. |
 | FinancePy | GPL-3 | Clean; don't open its sample pickle files | **Used as an outside check** of the option maths. Not included, because GPL would then cover this repository. |
-| coinbase-advanced-py | Apache-2.0 | Clean | Not yet. Its public price feed covers the exact contracts the bot trades, which would test the biggest assumption in these results. |
+| coinbase-advanced-py | Apache-2.0 | Clean | **Used**: its documentation led to the public price feed the paper trader now runs on. The few lines needed were written here. |
 | pybit | MIT | Clean | Left out: a client for Bybit, not for the broker used here. |
 | FinanceDataReader | MIT | Clean | Left out: mostly Korean and US share prices. |
 | Gymnasium | MIT | Clean | Left out: for training agents by trial and error, which overfits badly on one price history. |

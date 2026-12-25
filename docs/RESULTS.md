@@ -144,6 +144,30 @@ every quarter on earlier data only, on the $10,000 nano account. 2025 and 2026 w
 Two checks came out clean. All 7,926 price files match Binance's published checksums, and the option prices and
 five of the Greeks match FinancePy on 1,000 random options.
 
+## 7. The real contracts' own prices
+
+Everything above used Binance's prices. Coinbase publishes hourly prices for the exact contracts the bot trades
+(BIP and ETP), from their listing in July 2025. Same bot, same dates, $10,000:
+
+| 21 July 2025 to 30 November 2026 | Total | Sharpe | Worst fall |
+|---|---|---|---|
+| Binance prices | -3.8% | -0.31 | -14.8% |
+| The contracts' own prices | -4.4% | -0.37 | -14.4% |
+| ... with funding at 10% a year | -4.8% | -0.41 | -14.7% |
+| ... with funding at 20% a year | -5.7% | -0.50 | -15.0% |
+| Holding Bitcoin | -49.2% | | |
+
+- **The stand-in was fair.** Hourly prices differ by about 6 bps, and daily results correlate at 0.99.
+- **The bot lost money over the life of these contracts.** The gain reported for 2025 and 2026 was made before
+  they were listed. The 90% range of the Sharpe is -1.89 to 0.67, so this doesn't settle whether the bot works.
+- **December 2026 had never been looked at.** From the 1st to the 24th, the bot held nothing and made 0%, while
+  Bitcoin fell 17%. That is what the filter is for, but it is one month.
+- **The assumed slippage holds for small orders.** The gap between bid and ask was 1 or 2 ticks on Bitcoin and 1
+  on Ether over one minute of checks, so one tick per side is enough.
+- **Funding may cost more than assumed.** On 25 December 2026 it ran at about 10% a year on Bitcoin and 18% on Ether.
+  Only the current rate is published, so the past can't be checked. It is charged on what is held, which averages
+  under a tenth of the account.
+
 ## What came from the X threads
 
 Sources: [MAX's prompt](https://x.com/MAXdeg0/status/2136130104736489814) and
